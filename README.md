@@ -44,16 +44,18 @@ The following tools and software are required to run DeepSeek locally on Windows
 
 ### Installation
 
+#### Step 1: Install Prerequisites
+
 The easiest way to install all prerequisites is using Windows Package Manager (winget). Run the following commands in PowerShell or Command Prompt:
 
 ```powershell
 winget install git-xet
-winget install python --version=3.12
+winget install Python.Python.3.12
 winget install git-lfs
-winget install cuda
+winget install NVIDIA.CUDA
 ```
 
-If you prefer installing individual tools:
+Alternatively, install each tool individually:
 
 ```bash
 # Install Git
@@ -69,17 +71,35 @@ winget install git-lfs
 winget install NVIDIA.CUDA
 ```
 
-After installing prerequisites, clone and set up the repository:
+#### Step 2: Download the Model
+
+You have two options to download the DeepSeek model:
+
+**Option A: Using Git LFS (Recommended)**
 
 ```bash
-# Clone the repository
-git clone https://github.com/OpenUncensored/DeepSeek-V4.1-Flash-1214-Uncensored.git
+# Clone the model from Hugging Face
+git clone https://huggingface.co/OpenUncensored/DeepSeek-V4.1-Flash-1214-Uncensored
 cd DeepSeek-V4.1-Flash-1214-Uncensored
 
-# Install Git LFS files
+# Download all Git LFS files (the actual model weights)
 git lfs install
 git lfs pull
+```
 
+**Option B: Using Python CLI**
+
+```bash
+# Install Hugging Face hub library
+pip install huggingface_hub
+
+# Download the model with a one-liner
+python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='OpenUncensored/DeepSeek-V4.1-Flash-1214-Uncensored', local_dir='./deepseek_model'); print('Model downloaded successfully!')"
+```
+
+#### Step 3: Set Up Python Environment
+
+```bash
 # Create Python virtual environment
 python -m venv venv
 .\venv\Scripts\activate
@@ -90,6 +110,8 @@ pip install -r requirements.txt
 
 ### Running DeepSeek Locally
 
+Activate your virtual environment and run the model:
+
 ```bash
 # Activate your virtual environment
 .\venv\Scripts\activate
@@ -98,10 +120,17 @@ pip install -r requirements.txt
 python main.py
 ```
 
-For GPU acceleration with CUDA:
+**For GPU acceleration with CUDA:**
+
+First, install PyTorch with CUDA support:
 
 ```bash
 pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+```
+
+Then run with GPU:
+
+```bash
 python main.py --gpu
 ```
 
@@ -145,7 +174,7 @@ python main.py --config config/model_config.yaml
 
 **Model:** DeepSeek-V4.1-Flash-1214-Uncensored
 - **Source:** https://huggingface.co/OpenUncensored/DeepSeek-V4.1-Flash-1214-Uncensored
-- **Size:** Approximately 20-100GB (depending on quantization)
+- **Size:** Approximately 20-100 GB (depending on quantization)
 - **Performance:** Optimized for inference on consumer hardware
 
 ## Contributing
@@ -154,7 +183,7 @@ Contributions are welcome! Please feel free to submit issues and pull requests.
 
 ## License
 
-This project uses DeepSeek model weights which have their own license terms. Please review the model's license at https://huggingface.co/OpenUncensored/DeepSeek-V4.1-Flash-1214-Uncensored before use.
+This project uses DeepSeek model weights which are subject to their own license terms. Please review the model's license at https://huggingface.co/OpenUncensored/DeepSeek-V4.1-Flash-1214-Uncensored before use.
 
 ## Resources
 
@@ -167,11 +196,13 @@ This project uses DeepSeek model weights which have their own license terms. Ple
 ## Troubleshooting
 
 ### Out of Memory Errors
-- Reduce `--max-tokens` parameter
-- Use GPU acceleration with `--gpu` flag
+
+- Reduce the `--max-tokens` parameter
+- Use GPU acceleration with the `--gpu` flag
 - Ensure no other heavy applications are running
 
 ### Slow Performance
-- Check SSD free space (maintain 20%+ free)
+
+- Check SSD free space (maintain at least 20% free)
 - Verify GPU drivers are up to date
-- Monitor CPU/GPU usage during inference
+- Monitor CPU and GPU usage during inference
